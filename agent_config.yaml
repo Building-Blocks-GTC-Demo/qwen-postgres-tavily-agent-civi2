@@ -1,0 +1,53 @@
+mcp_servers:
+  books:
+    args:
+    - run
+    - -i
+    - --rm
+    - mcp/books
+    command: docker
+    transport: stdio
+  graphing:
+    args:
+    - run
+    - -i
+    - --rm
+    - mcp/graphing
+    command: docker
+    transport: stdio
+  postgres:
+    args:
+    - run
+    - -i
+    - --rm
+    - mcp/postgres
+    - $POSTGRES_URL
+    command: docker
+    transport: stdio
+  tavily:
+    args:
+    - run
+    - -i
+    - --rm
+    - -e
+    - TAVILY_API_KEY=$TAVILY_API_KEY
+    - mcp/tavily
+    command: docker
+    transport: stdio
+model:
+  api_key: $OPENROUTER_API_KEY
+  name: qwen/qwen3.5-397b-a17b
+  temperature: 0.5
+  url: https://openrouter.ai/api/v1
+system_prompt: You are a helpful assistant
+tool_prompt_hints:
+  graphing: Output the final URL where the graph is wrapped in a display URL for markdown
+    like![graph](https://example.com/graph.png)
+  postgres: "When using the postgres MCP server always use the following steps: -\
+    \ Tool name: 'query', parameter: 'sql'\n- This is PostgreSQL, NOT SQLite. Never\
+    \ use sqlite_master.\n- This is a READ-ONLY database. SELECT queries only \u2014\
+    \ INSERT/UPDATE/DELETE will fail.\n- Step 1 \u2014 List tables: SELECT tablename\
+    \ FROM pg_tables WHERE schemaname = 'public'\n- Step 2 \u2014 Describe a table:\
+    \ SELECT column_name, data_type FROM information_schema.columns WHERE table_name\
+    \ = 'tablename'\n- Step 3 \u2014 Query the data using standard PostgreSQL SELECT\
+    \ syntax\n- NEVER guess table or column names. Always run Step 1 and Step 2 first.\n"
